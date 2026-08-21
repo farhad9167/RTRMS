@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Owner Panel{% endblock %} — {{ restaurant.name }}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1>{{ restaurant.name }}</h1>
+    <span class="tag">{{ 'Owner Panel' if full_access else 'Staff Mode (limited)' }}</span>
+  </div>
+  <nav class="tabs">
+    <a href="{{ url_for('owner.dashboard') }}" class="{{ 'active' if active=='dashboard' }}">{{ atext.orders }}</a>
+    <a href="{{ url_for('owner.sales_calendar') }}" class="{{ 'active' if active=='calendar' }}">{{ atext.sales_calendar }}</a>
+    <a href="{{ url_for('owner.analytics') }}">Analytics</a>
+    <a href="{{ url_for('owner.download_report') }}">{{ atext.report }} ↓</a>
+    {% if full_access %}
+    <a href="{{ url_for('owner.menu_manager') }}" class="{{ 'active' if active=='menu' }}">{{ atext.menu }}</a>
+    <a href="{{ url_for('owner.offers') }}" class="{{ 'active' if active=='offers' }}">{{ atext.daily_offers }}</a>
+    <a href="{{ url_for('owner.settings') }}" class="{{ 'active' if active=='settings' }}">{{ atext.settings }}</a>
+    <a href="{{ url_for('owner.staff') }}">{{ atext.staff }}</a>
+    <a href="{{ url_for('owner.subscription') }}">{{ atext.subscription }}</a>
+    <a href="{{ url_for('owner.backup_now') }}">Backup ↓</a>
+    <a href="{{ url_for('owner.leave_review') }}">{{ atext.leave_review }}</a>
+    <a href="#" onclick="document.getElementById('instructionsModal').style.display='flex';return false;">📺 Instructions</a>
+    {% endif %}
+    <a href="{{ url_for('owner.logout') }}" class="btn secondary">{{ atext.logout }}</a>
+  </nav>
+
+  {% if full_access %}
+  <div id="instructionsModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:99;align-items:center;justify-content:center;padding:20px">
+    <div style="background:#211f1a;border-radius:6px;padding:20px;max-width:640px;width:100%">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="margin:0">Setup Instructions</h3>
+        <a href="#" onclick="document.getElementById('instructionsModal').style.display='none';return false;" style="color:#c9852b">✕ Close</a>
+      </div>
+      {% if demo_video_url %}
+        {% set yt_id = demo_video_url.split('v=')[-1].split('/')[-1].split('&')[0] %}
+        <div style="position:relative;padding-bottom:56.25%;height:0">
+          <iframe src="https://www.youtube.com/embed/{{ yt_id }}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen></iframe>
+        </div>
+      {% else %}
+        <p style="color:#8a8478">No setup video has been added yet. Check back soon.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</div>
+</body></html>

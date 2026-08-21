@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ settings.get('platform_name','Sellovate AI') }} — Restaurants on our platform</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  .hero{
+    text-align:center;padding:48px 16px 36px;
+    background:linear-gradient(160deg,#FDFBF7 0%,#F5F0E6 100%);
+    border-radius:20px;margin-bottom:24px;
+  }
+  .hero h1{font-size:30px;font-weight:800;margin:0 0 8px;color:var(--ink)}
+  .hero p{color:var(--muted);font-size:14px;margin:0}
+  .r-card{
+    cursor:default;transition:transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease;
+  }
+  .r-card:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 16px 30px rgba(51,51,51,.12)}
+  .r-card .r-name{font-size:16px;font-weight:800;margin:0 0 4px}
+  .r-card .r-meta{font-size:11.5px;color:var(--muted);margin-bottom:8px}
+  .r-card .r-rating{color:var(--accent-dark);font-weight:700;font-size:13px;margin-bottom:8px}
+  .r-card .r-review{
+    font-size:12px;background:#fdf3ef;border-left:3px solid var(--accent);
+    padding:8px 10px;border-radius:0 8px 8px 0;margin:6px 0;color:var(--ink);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>{{ settings.get('platform_name','Sellovate AI') }}</h1>
+    <p>Restaurants running live on our platform</p>
+  </div>
+
+  <nav class="tabs">
+    <a href="{{ url_for('public.landing') }}" class="{{ 'active' if not selected_country }}">All</a>
+    {% for c in countries %}
+    <a href="{{ url_for('public.landing', country=c.code) }}" class="{{ 'active' if selected_country==c.code }}">{{ c.name }}</a>
+    {% endfor %}
+  </nav>
+
+  <div class="grid cols-2">
+    {% for r in restaurants %}
+    <div class="card r-card">
+      {% if r.profile_image %}
+      <img src="/static/images/bg/{{ r.profile_image }}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;float:right;margin-left:10px">
+      {% endif %}
+      <div class="r-name">{{ r.name }}</div>
+      {% if r.address %}<div class="r-meta">📍 {{ r.address }}</div>{% endif %}
+      <div class="r-meta">Running {{ r.running_days }} day(s) on our platform</div>
+      {% if r.avg_rating %}
+      <div class="r-rating">⭐ {{ r.avg_rating }} / 5 · {{ r.reviews|length }} review{{ 's' if r.reviews|length != 1 }}</div>
+      {% endif %}
+      {% for rv in r.reviews[:2] %}
+      <div class="r-review">{{ '★'*rv.rating }} — {{ rv.review_text }}</div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p style="color:var(--muted)">No restaurants are live yet.</p>
+    {% endfor %}
+  </div>
+</div>
+</body></html>

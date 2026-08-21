@@ -1,0 +1,40 @@
+{% extends "owner/_base.html" %}
+{% block content %}
+<div class="card">
+  <h3 style="margin-top:0">{{ atext.set_offer }}</h3>
+  <form method="POST">
+    <label>{{ atext.menu_item }}</label>
+    <select name="menu_item_id" required>
+      {% for i in items %}<option value="{{ i.id }}">{{ i.name_primary }}</option>{% endfor %}
+    </select>
+    <label>{{ atext.day }}</label>
+    <select name="day_of_week">
+      <option value="">{{ atext.every_day }}</option>
+      <option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option>
+      <option value="3">Thursday</option><option value="4">Friday</option><option value="5">Saturday</option>
+      <option value="6">Sunday</option>
+    </select>
+    <label>{{ atext.discount_pct }}</label>
+    <input type="number" name="discount_percent" min="0" max="90" value="0">
+    <label style="display:flex;align-items:center;gap:8px;text-transform:none">
+      <input type="checkbox" name="highlight_best_seller" style="width:auto"> {{ atext.highlight_best_seller }}
+    </label>
+    <button type="submit" style="margin-top:14px">{{ atext.save_offer }}</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">{{ atext.active_offers }}</h3>
+  <table>
+    <tr><th>Item</th><th>{{ atext.day }}</th><th>{{ atext.discount_pct }}</th><th>Best Seller</th></tr>
+    {% for o in offers %}
+    <tr>
+      <td>{{ o.menu_item_id }}</td>
+      <td>{{ o.day_of_week if o.day_of_week is not none else atext.every_day }}</td>
+      <td>{{ o.discount_percent }}%</td>
+      <td>{{ 'Yes' if o.highlight_as_best_seller else '' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform Settings</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><h1>Platform Settings</h1><span class="tag">Super Admin</span></div>
+  <nav class="tabs">
+    <a href="{{ url_for('superadmin.dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('superadmin.features') }}">Feature Control</a>
+    <a href="{{ url_for('superadmin.promos') }}">Promo Codes</a>
+    <a href="{{ url_for('superadmin.reviews') }}">Reviews</a>
+    <a href="{{ url_for('superadmin.settings') }}" class="active">Platform Settings</a>
+    <a href="{{ url_for('superadmin.logout') }}" class="btn secondary">Logout</a>
+  </nav>
+
+  <div class="grid cols-2">
+    <div class="card">
+      <h3 style="margin-top:0">Platform Identity</h3>
+      <form method="POST" enctype="multipart/form-data">
+        <label>Platform Name</label>
+        <input name="platform_name" value="{{ settings.get('platform_name','') }}">
+        <label>Logo</label>
+        <input type="file" name="logo">
+        <label>Demo / Instructions Video (YouTube URL)</label>
+        <input name="demo_video_url" value="{{ settings.get('demo_video_url','') }}">
+        <label>Bank Details (text)</label>
+        <textarea name="bank_details_text" rows="4">{{ settings.get('bank_details_text','') }}</textarea>
+        <label>Bank Details Image (screenshot/passbook photo)</label>
+        <input type="file" name="bank_details_image">
+        {% if settings.get('bank_details_image') %}
+        <img src="/static/images/bg/{{ settings.get('bank_details_image') }}" style="max-width:100%;margin-top:8px;border-radius:6px">
+        {% endif %}
+        <button type="submit" style="margin-top:14px">Save</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Country Monthly Fees</h3>
+      {% for c in countries %}
+      <form method="POST" action="{{ url_for('superadmin.update_country_fee', code=c.code) }}" style="margin-bottom:14px;border-bottom:1px solid #3a362e;padding-bottom:14px">
+        <label>{{ c.name }} ({{ c.currency_symbol }}) — {{ c.lang_primary }}/{{ c.lang_secondary }}</label>
+        <div style="display:flex;gap:8px">
+          <input type="number" name="monthly_fee" value="{{ c.monthly_fee }}">
+          <button type="submit" style="width:auto">Update</button>
+        </div>
+      </form>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,12 @@
+.env
+*.db
+__pycache__/
+*.pyc
+static/images/food/*
+!static/images/food/.gitkeep
+static/images/bg/*
+!static/images/bg/.gitkeep
+static/Sales_Report*.xlsx
+build/
+dist/
+*.spec
